@@ -1,14 +1,16 @@
 // src/components/layout/Sidebar.tsx
-import { NavLink, useNavigate } from 'react-router-dom';
+import { useState, useMemo } from 'react';
+import { NavLink } from 'react-router-dom';
 import {
-  Home, Radio, Bookmark, ListMusic, Search, User, LogOut, Plus, Rss
+  Home, Radio, Bookmark, ListMusic, Search, Plus, Rss, ArrowDownAZ, ArrowUpAZ, Clock,
 } from 'lucide-react';
 import { useAuthStore } from '@/store/authStore';
 import { useQuery } from '@tanstack/react-query';
 import { playlistsApi, podcastsApi } from '@/lib/api';
 import { cn } from '@/lib/utils';
 import AddPodcastModal from '../podcasts/AddPodcastModal';
-import { useState } from 'react';
+
+type SortOrder = 'az' | 'za' | 'recent';
 
 const navItems = [
   { to: '/', icon: Home, label: 'Home', exact: true },
@@ -19,9 +21,9 @@ const navItems = [
 ];
 
 export default function Sidebar() {
-  const { user, logout } = useAuthStore();
-  const navigate = useNavigate();
+  const { user } = useAuthStore();
   const [showAddPodcast, setShowAddPodcast] = useState(false);
+  const [sortOrder, setSortOrder] = useState<SortOrder>('az');
 
   const { data: podcastsData } = useQuery({
     queryKey: ['podcasts'],
@@ -33,14 +35,26 @@ export default function Sidebar() {
     queryFn: () => playlistsApi.list().then((r) => r.data.playlists),
   });
 
-  const handleLogout = () => {
-    logout();
-    navigate('/login');
+  const sortedPodcasts = useMemo(() => {
+    if (!podcastsData) return [];
+    const copy = [...podcastsData];
+    if (sortOrder === 'az') return copy.sort((a, b) => a.title.localeCompare(b.title));
+    if (sortOrder === 'za') return copy.sort((a, b) => b.title.localeCompare(a.title));
+    // 'recent' — already returned newest-first from the API
+    return copy;
+  }, [podcastsData, sortOrder]);
+
+  const cycleSortOrder = () => {
+    setSortOrder((prev) => (prev === 'az' ? 'za' : prev === 'za' ? 'recent' : 'az'));
   };
+
+  const SortIcon = sortOrder === 'az' ? ArrowDownAZ : sortOrder === 'za' ? ArrowUpAZ : Clock;
+  const sortLabel = sortOrder === 'az' ? 'A–Z' : sortOrder === 'za' ? 'Z–A' : 'Recent';
 
   return (
     <>
       <aside className="w-60 flex-shrink-0 flex flex-col bg-surface-1 border-r border-border">
+
         {/* Logo */}
         <div className="px-6 pt-6 pb-4">
           <div className="flex items-center gap-2.5">
@@ -51,6 +65,17 @@ export default function Sidebar() {
               Linecaster
             </span>
           </div>
+        </div>
+
+        {/* Add Podcast button — above nav */}
+        <div className="px-3 mb-2">
+          <button
+            onClick={() => setShowAddPodcast(true)}
+            className="w-full flex items-center gap-2.5 px-3 py-2.5 rounded-lg text-sm font-body font-medium text-text-secondary hover:text-accent hover:bg-accent/8 border border-border hover:border-accent/25 transition-all duration-150"
+          >
+            <Plus className="w-4 h-4" />
+            Add Podcast
+          </button>
         </div>
 
         {/* Main Nav */}
@@ -83,22 +108,26 @@ export default function Sidebar() {
           <div className="h-px bg-border" />
         </div>
 
-        {/* Podcasts */}
+        {/* Podcasts list */}
         <div className="mt-4 px-3 flex-1 overflow-y-auto min-h-0">
+          {/* Section header with sort toggle */}
           <div className="flex items-center justify-between px-3 mb-2">
             <span className="text-xs font-mono font-500 text-text-muted uppercase tracking-widest">
               Podcasts
             </span>
-            <button
-              onClick={() => setShowAddPodcast(true)}
-              className="w-5 h-5 rounded flex items-center justify-center text-text-muted hover:text-accent hover:bg-accent/10 transition-colors"
-            >
-              <Plus className="w-3.5 h-3.5" />
-            </button>
+            {(podcastsData?.length ?? 0) > 1 && (
+              <button
+                onClick={cycleSortOrder}
+                title={`Sort: ${sortLabel}`}
+                className="flex items-center gap-1 text-text-muted hover:text-accent transition-colors"
+              >
+                <SortIcon className="w-3.5 h-3.5" />
+              </button>
+            )}
           </div>
 
           <div className="space-y-0.5">
-            {podcastsData?.map((podcast) => (
+            {sortedPodcasts.map((podcast) => (
               <NavLink
                 key={podcast.id}
                 to={`/podcasts/${podcast.id}`}
@@ -123,12 +152,9 @@ export default function Sidebar() {
             ))}
 
             {podcastsData?.length === 0 && (
-              <button
-                onClick={() => setShowAddPodcast(true)}
-                className="w-full px-3 py-2 text-xs text-text-muted hover:text-accent text-left transition-colors"
-              >
-                + Add your first podcast
-              </button>
+              <p className="px-3 py-2 text-xs text-text-muted">
+                No podcasts yet. Use the button above to add one.
+              </p>
             )}
           </div>
 
@@ -161,36 +187,10 @@ export default function Sidebar() {
           )}
         </div>
 
-        {/* User footer */}
-        <div className="p-3 border-t border-border">
-          <div className="flex items-center gap-2.5 px-2">
-            <div className="w-7 h-7 rounded-full bg-accent/20 flex items-center justify-center flex-shrink-0">
-              <span className="text-accent text-xs font-mono font-medium">
-                {user?.username?.[0]?.toUpperCase()}
-              </span>
-            </div>
-            <div className="flex-1 min-w-0">
-              <p className="text-xs font-body font-medium text-text-primary truncate">{user?.username}</p>
-            </div>
-            <div className="flex items-center gap-1">
-              <NavLink
-                to="/profile"
-                className="w-6 h-6 flex items-center justify-center rounded text-text-muted hover:text-accent transition-colors"
-              >
-                <User className="w-3.5 h-3.5" />
-              </NavLink>
-              <button
-                onClick={handleLogout}
-                className="w-6 h-6 flex items-center justify-center rounded text-text-muted hover:text-red-400 transition-colors"
-              >
-                <LogOut className="w-3.5 h-3.5" />
-              </button>
-            </div>
-          </div>
-        </div>
       </aside>
 
       <AddPodcastModal open={showAddPodcast} onClose={() => setShowAddPodcast(false)} />
     </>
   );
 }
+
