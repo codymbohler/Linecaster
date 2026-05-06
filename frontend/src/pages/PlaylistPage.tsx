@@ -186,7 +186,7 @@ export default function PlaylistPage() {
         </div>
       </div>
 
-      <div className="px-8 pb-10 max-w-4xl">
+      <div className="px-8 pb-10 max-w-4xl mx-auto">
         {/* Stats */}
         <div className="flex items-center gap-4 text-xs text-text-muted font-mono mb-6 py-4 border-y border-border">
           <span>{episodes.length} episode{episodes.length !== 1 ? 's' : ''}</span>

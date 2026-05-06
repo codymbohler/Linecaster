@@ -34,7 +34,7 @@ export default function HomePage() {
   const hasContent = (podcastsData?.length || 0) > 0;
 
   return (
-    <div className="px-8 py-8 max-w-5xl animate-fade-in">
+    <div className="px-8 py-8 max-w-4xl mx-auto animate-fade-in">
       {/* Header */}
       <div className="mb-8">
         <h1 className="font-display font-700 text-3xl text-text-primary">

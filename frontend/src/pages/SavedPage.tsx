@@ -14,7 +14,7 @@ export default function SavedPage() {
   const episodes: Episode[] = data || [];
 
   return (
-    <div className="px-8 py-8 max-w-3xl animate-fade-in">
+    <div className="px-8 py-8 max-w-3xl mx-auto animate-fade-in">
       <div className="mb-8">
         <h1 className="font-display font-700 text-2xl text-text-primary">Saved Episodes</h1>
         {!isLoading && (

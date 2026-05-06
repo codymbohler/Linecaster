@@ -107,7 +107,7 @@ export default function PlaylistsPage() {
   };
 
   return (
-    <div className="px-8 py-8 max-w-4xl animate-fade-in">
+    <div className="px-8 py-8 max-w-4xl mx-auto animate-fade-in">
       <div className="flex items-center justify-between mb-8">
         <div>
           <h1 className="font-display font-700 text-2xl text-text-primary">Playlists</h1>

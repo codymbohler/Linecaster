@@ -42,7 +42,7 @@ export default function FeedPage() {
   const allEpisodes = data?.pages.flatMap((p) => p.episodes) || [];
 
   return (
-    <div className="px-8 py-8 max-w-3xl animate-fade-in">
+    <div className="px-8 py-8 max-w-3xl mx-auto animate-fade-in">
       <div className="mb-6">
         <h1 className="font-display font-700 text-2xl text-text-primary">Your Feed</h1>
         {data?.pages[0] && (

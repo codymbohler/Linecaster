@@ -58,7 +58,7 @@ export default function ProfilePage() {
   const avatarLetter = user?.username?.[0]?.toUpperCase() || '?';
 
   return (
-    <div className="px-8 py-8 max-w-2xl animate-fade-in">
+    <div className="px-8 py-8 max-w-2xl mx-auto animate-fade-in">
       <h1 className="font-display font-700 text-2xl text-text-primary mb-8">Profile</h1>
 
       {/* Avatar + identity */}

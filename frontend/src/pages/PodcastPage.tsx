@@ -100,7 +100,8 @@ export default function PodcastPage() {
             }}
           />
         )}
-        <div className="relative px-8 pt-10 pb-8 flex gap-6 items-end">
+        <div className="relative px-8 pt-10 pb-8">
+          <div className="max-w-4xl mx-auto px-8 flex gap-6 items-end">
           {/* Cover */}
           <div className="w-40 h-40 rounded-2xl overflow-hidden flex-shrink-0 shadow-2xl bg-surface-3">
             {podcast.image_url ? (
@@ -182,10 +183,11 @@ export default function PodcastPage() {
               </button>
             </div>
           </div>
+          </div>{/* end max-w-4xl */}
         </div>
       </div>
 
-      <div className="px-8 pb-10 max-w-4xl">
+      <div className="px-8 pb-10 max-w-4xl mx-auto">
         {/* Meta row */}
         <div className="flex items-center gap-4 text-xs text-text-muted font-mono mb-5 py-4 border-y border-border">
           <span>{episodes.length} episodes</span>
