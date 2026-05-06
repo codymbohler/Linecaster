@@ -171,7 +171,7 @@ export default function PodcastPage() {
               <button
                 onClick={handleUnsubscribe}
                 disabled={unsubscribing}
-                className="flex items-center gap-2 px-4 py-2.5 text-sm rounded-full border border-border text-text-muted hover:border-red-500/30 hover:text-red-400 transition-all ml-auto"
+                className="flex items-center gap-2 px-4 py-2.5 text-sm rounded-full border border-border text-text-muted hover:border-red-500/30 hover:text-red-400 transition-all"
               >
                 {unsubscribing ? (
                   <Loader2 className="w-3.5 h-3.5 animate-spin" />

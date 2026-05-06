@@ -76,7 +76,7 @@ export default function HomePage() {
                 Continue Listening
               </h2>
               <div className="grid grid-cols-1 gap-1">
-                {inProgressData.slice(0, 5).map((ep: Episode) => (
+                {inProgressData.slice(0, 3).map((ep: Episode) => (
                   <EpisodeCard key={ep.id} episode={ep} queue={inProgressData} />
                 ))}
               </div>

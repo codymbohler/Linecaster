@@ -56,7 +56,7 @@ export default function Sidebar() {
       <aside className="w-60 flex-shrink-0 flex flex-col bg-surface-1 border-r border-border">
 
         {/* Logo */}
-        <div className="px-6 pt-6 pb-4">
+        <div className="px-6 h-12 flex items-center border-b border-border flex-shrink-0">
           <div className="flex items-center gap-2.5">
             <div className="w-7 h-7 rounded-lg bg-accent flex items-center justify-center">
               <Rss className="w-3.5 h-3.5 text-black" strokeWidth={2.5} />
