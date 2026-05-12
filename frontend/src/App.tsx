@@ -3,6 +3,10 @@ import { useEffect, useRef } from 'react';
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
 import { useAuthStore } from '@/store/authStore';
 import { usePlayerStore } from '@/store/playerStore';
+import { applyAccentColor, getSavedAccentColor } from '@/hooks/useTheme';
+
+// Apply saved accent color immediately before first render
+applyAccentColor(getSavedAccentColor());
 
 // Pages
 import LoginPage from '@/pages/LoginPage';
@@ -40,12 +44,26 @@ export default function App() {
   const setAudioRef = usePlayerStore((s) => s.setAudioRef);
   const setCurrentTime = usePlayerStore((s) => s.setCurrentTime);
   const setDuration = usePlayerStore((s) => s.setDuration);
-  const { nextTrack, pause, saveProgress } = usePlayerStore();
+  const { nextTrack, pause, saveProgress, togglePlay, episode } = usePlayerStore();
   const audioRef = useRef<HTMLAudioElement>(null);
 
   useEffect(() => {
     initialize();
   }, [initialize]);
+
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      // Only trigger if not typing in an input, textarea, or contenteditable
+      const tag = (e.target as HTMLElement).tagName;
+      const isEditable = tag === 'INPUT' || tag === 'TEXTAREA' || (e.target as HTMLElement).isContentEditable;
+      if (e.code === 'Space' && !isEditable && episode) {
+        e.preventDefault();
+        togglePlay();
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [togglePlay, episode]);
 
   useEffect(() => {
     const audio = audioRef.current;

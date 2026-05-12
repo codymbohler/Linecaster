@@ -3,10 +3,18 @@ const express = require('express');
 const bcrypt = require('bcryptjs');
 const jwt = require('jsonwebtoken');
 const { body, validationResult } = require('express-validator');
+const rateLimit = require('express-rate-limit');
 const pool = require('../db/pool');
 const { authenticate } = require('../middleware/auth');
 
 const router = express.Router();
+
+const authLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  max: 20,
+  message: { error: 'Too many authentication attempts, try again later' },
+  skip: () => process.env.NODE_ENV !== 'production',
+});
 
 function generateToken(userId) {
   return jwt.sign({ userId }, process.env.JWT_SECRET, {
@@ -17,6 +25,7 @@ function generateToken(userId) {
 // POST /api/auth/register
 router.post(
   '/register',
+  authLimiter,
   [
     body('email').isEmail().normalizeEmail(),
     body('username')
@@ -64,6 +73,7 @@ router.post(
 // POST /api/auth/login
 router.post(
   '/login',
+  authLimiter,
   [body('email').isEmail().normalizeEmail(), body('password').notEmpty()],
   async (req, res) => {
     const errors = validationResult(req);

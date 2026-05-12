@@ -225,7 +225,14 @@ export default function PodcastPage() {
         ) : (
           <div className="space-y-0.5">
             {episodes.map((ep) => (
-              <EpisodeCard key={ep.id} episode={ep} queue={episodes} showPodcast={false} />
+              <EpisodeCard
+                key={ep.id}
+                episode={ep}
+                queue={episodes}
+                showPodcast={false}
+                podcastTitle={podcast.title}
+                podcastImageUrl={podcast.image_url}
+              />
             ))}
           </div>
         )}

@@ -1,7 +1,8 @@
 // src/pages/RegisterPage.tsx
 import { useState, FormEvent } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { Rss, Loader2, Eye, EyeOff, CheckCircle2, Circle } from 'lucide-react';
+import { Loader2, Eye, EyeOff, CheckCircle2, Circle } from 'lucide-react';
+import LinecasterLogo from '@/components/LinecasterLogo';
 import { useAuthStore } from '@/store/authStore';
 import { cn } from '@/lib/utils';
 
@@ -57,9 +58,7 @@ export default function RegisterPage() {
       {/* Left panel */}
       <div className="hidden lg:flex w-[420px] flex-shrink-0 flex-col justify-between p-12 bg-surface-1 border-r border-border">
         <div className="flex items-center gap-2.5">
-          <div className="w-8 h-8 rounded-lg bg-accent flex items-center justify-center">
-            <Rss className="w-4 h-4 text-black" strokeWidth={2.5} />
-          </div>
+          <LinecasterLogo size={32} className="text-accent" />
           <span className="font-display font-700 text-xl text-text-primary tracking-tight">Linecaster</span>
         </div>
 
@@ -79,9 +78,7 @@ export default function RegisterPage() {
       <div className="flex-1 flex items-center justify-center p-8">
         <div className="w-full max-w-sm">
           <div className="flex items-center gap-2 mb-10 lg:hidden">
-            <div className="w-7 h-7 rounded-lg bg-accent flex items-center justify-center">
-              <Rss className="w-3.5 h-3.5 text-black" strokeWidth={2.5} />
-            </div>
+            <LinecasterLogo size={28} className="text-accent" />
             <span className="font-display font-700 text-lg text-text-primary">Linecaster</span>
           </div>
 

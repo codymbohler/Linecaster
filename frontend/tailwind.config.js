@@ -26,7 +26,7 @@ export default {
       fontFamily: {
         display: ['"Syne"', 'sans-serif'],
         body: ['"DM Sans"', 'sans-serif'],
-        mono: ['"JetBrains Mono"', 'monospace'],
+        mono: ['"Geist Mono"', 'monospace'],
       },
       animation: {
         'fade-in': 'fadeIn 0.25s ease-out',

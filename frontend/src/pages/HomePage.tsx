@@ -92,7 +92,7 @@ export default function HomePage() {
               </Link>
             </div>
             <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-3">
-              {podcastsData?.map((podcast) => (
+              {podcastsData?.slice(0, 20).map((podcast) => (
                 <Link
                   key={podcast.id}
                   to={`/podcasts/${podcast.id}`}

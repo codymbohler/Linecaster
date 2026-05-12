@@ -1,11 +1,27 @@
 // src/pages/ProfilePage.tsx
-import { useState, FormEvent } from 'react';
+import { useState, FormEvent, useRef, useEffect } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
-import { User, Mail, AtSign, Loader2, Check, LogOut, Trash2, Shield } from 'lucide-react';
+import { User, Mail, AtSign, Loader2, Check, LogOut, Trash2, Shield, Palette, RotateCcw, Zap } from 'lucide-react';
 import { useAuthStore } from '@/store/authStore';
 import { authApi } from '@/lib/api';
 import { useNavigate } from 'react-router-dom';
 import { formatFullDate } from '@/lib/utils';
+import {
+  saveAccentColor, resetAccentColor, getSavedAccentColor,
+  PRESET_COLORS, DEFAULT_ACCENT,
+  isPartyMode, getPartySpeed, startPartyMode, stopPartyMode,
+  setPartySpeed, subscribeToParty,
+} from '@/hooks/useTheme';
+import { cn } from '@/lib/utils';
+
+function hslToHex(h: number, s: number, l: number): string {
+  s /= 100; l /= 100;
+  const k = (n: number) => (n + h / 30) % 12;
+  const a = s * Math.min(l, 1 - l);
+  const f = (n: number) => l - a * Math.max(-1, Math.min(k(n) - 3, Math.min(9 - k(n), 1)));
+  const toHex = (x: number) => Math.round(255 * x).toString(16).padStart(2, '0');
+  return `#${toHex(f(0))}${toHex(f(8))}${toHex(f(4))}`;
+}
 
 function StatCard({ label, value }: { label: string; value: string | number }) {
   return (
@@ -25,6 +41,33 @@ export default function ProfilePage() {
   const [saving, setSaving] = useState(false);
   const [saved, setSaved] = useState(false);
   const [error, setError] = useState('');
+  const [accentColor, setAccentColor] = useState(getSavedAccentColor());
+  const colorInputRef = useRef<HTMLInputElement>(null);
+  const [partyMode, setPartyMode] = useState(isPartyMode());
+  const [partySpeed, setPartySpeedState] = useState(getPartySpeed());
+
+  // Subscribe to global party mode changes so the UI stays in sync
+  useEffect(() => {
+    const unsub = subscribeToParty((active, color) => {
+      setPartyMode(active);
+      setAccentColor(color);
+    });
+    return unsub;
+  }, []);
+
+  const togglePartyMode = () => {
+    if (partyMode) {
+      stopPartyMode();
+      setAccentColor(getSavedAccentColor());
+    } else {
+      startPartyMode(partySpeed);
+    }
+  };
+
+  const handleSpeedChange = (speed: number) => {
+    setPartySpeedState(speed);
+    setPartySpeed(speed);
+  };
 
   const isDirty = username !== user?.username;
 
@@ -63,7 +106,7 @@ export default function ProfilePage() {
 
       {/* Avatar + identity */}
       <div className="flex items-center gap-5 mb-8">
-        <div className="w-20 h-20 rounded-full bg-gradient-to-br from-accent/30 to-accent/10 border border-accent/20 flex items-center justify-center flex-shrink-0">
+        <div className="w-20 h-20 rounded-full bg-accent/20 border border-accent/20 flex items-center justify-center flex-shrink-0">
           <span className="text-3xl font-display font-700 text-accent">{avatarLetter}</span>
         </div>
         <div>
@@ -149,6 +192,135 @@ export default function ProfilePage() {
             )}
           </div>
         </form>
+      </div>
+
+      {/* Theme section */}
+      <div className="bg-surface-1 border border-border rounded-2xl p-6 mb-6">
+        <h2 className="font-display font-600 text-base text-text-primary mb-4 flex items-center gap-2">
+          <Palette className="w-4 h-4 text-text-muted" />
+          Accent Color
+        </h2>
+        <p className="text-sm text-text-secondary mb-5">
+          Choose your accent color. This updates the highlights, buttons, and interactive elements across the whole app.
+        </p>
+
+        {/* Preset swatches */}
+        <div className="flex flex-wrap gap-2.5 mb-5">
+          {PRESET_COLORS.map((preset) => (
+            <button
+              key={preset.value}
+              title={preset.label}
+              onClick={() => {
+                saveAccentColor(preset.value);
+                setAccentColor(preset.value);
+              }}
+              className={cn(
+                'w-8 h-8 rounded-full border-2 transition-all hover:scale-110',
+                accentColor.toLowerCase() === preset.value.toLowerCase()
+                  ? 'border-white scale-110 shadow-lg'
+                  : 'border-transparent'
+              )}
+              style={{ background: preset.value }}
+            />
+          ))}
+        </div>
+
+        {/* Custom color wheel */}
+        <div className="flex items-center gap-4">
+          <div className="flex items-center gap-3">
+            <button
+              onClick={() => colorInputRef.current?.click()}
+              className="w-8 h-8 rounded-full border-2 border-dashed border-white/30 hover:border-white/60 transition-colors flex items-center justify-center overflow-hidden relative"
+              title="Custom color"
+              style={{ background: PRESET_COLORS.some(p => p.value.toLowerCase() === accentColor.toLowerCase()) ? 'transparent' : accentColor }}
+            >
+              {PRESET_COLORS.some(p => p.value.toLowerCase() === accentColor.toLowerCase()) && (
+                <span className="text-text-muted text-xs">+</span>
+              )}
+            </button>
+            <input
+              ref={colorInputRef}
+              type="color"
+              value={accentColor}
+              onChange={(e) => {
+                setAccentColor(e.target.value);
+                saveAccentColor(e.target.value);
+              }}
+              className="sr-only"
+            />
+            <span className="text-xs text-text-muted font-mono">{accentColor.toUpperCase()}</span>
+          </div>
+
+          {/* Reset to default */}
+          {accentColor.toLowerCase() !== DEFAULT_ACCENT.toLowerCase() && !partyMode && (
+            <button
+              onClick={() => {
+                resetAccentColor();
+                setAccentColor(DEFAULT_ACCENT);
+              }}
+              className="flex items-center gap-1.5 text-xs text-text-muted hover:text-accent transition-colors"
+            >
+              <RotateCcw className="w-3 h-3" />
+              Reset to default
+            </button>
+          )}
+        </div>
+
+        {/* Party Mode */}
+        <div className="mt-5 pt-5 border-t border-border">
+          <div className="flex items-center justify-between mb-3">
+            <div className="flex items-center gap-2">
+              <Zap className={cn('w-4 h-4 transition-colors', partyMode ? 'text-accent' : 'text-text-muted')} />
+              <span className="text-sm font-body font-medium text-text-primary">Party Mode</span>
+              {partyMode && (
+                <span className="text-xs font-mono text-accent/70 animate-pulse">● LIVE</span>
+              )}
+            </div>
+            <button
+              onClick={togglePartyMode}
+              className={cn(
+                'relative w-11 h-6 rounded-full transition-colors duration-200',
+                partyMode ? 'bg-accent' : 'bg-surface-4'
+              )}
+            >
+              <div className={cn(
+                'absolute top-0.5 w-5 h-5 rounded-full bg-white shadow transition-transform duration-200',
+                partyMode ? 'translate-x-5' : 'translate-x-0.5'
+              )} />
+            </button>
+          </div>
+          <p className="text-xs text-text-muted mb-4">
+            Cycles through all colors of the rainbow in real time.
+          </p>
+
+          {/* Speed slider */}
+          <div className={cn('transition-opacity duration-200', partyMode ? 'opacity-100' : 'opacity-40 pointer-events-none')}>
+            <div className="flex items-center justify-between mb-2">
+              <span className="text-xs text-text-secondary">Speed</span>
+              <span className="text-xs font-mono text-text-muted">{partySpeed}%</span>
+            </div>
+            <div className="relative h-5 flex items-center">
+              <div className="absolute inset-x-0 h-[5px] rounded-full border border-white/30 overflow-hidden bg-surface-3">
+                <div
+                  className="h-full rounded-full transition-none"
+                  style={{ width: `${partySpeed}%`, background: accentColor }}
+                />
+              </div>
+              <input
+                type="range"
+                min={1}
+                max={100}
+                value={partySpeed}
+                onChange={(e) => handleSpeedChange(Number(e.target.value))}
+                className="absolute inset-0 w-full opacity-0 cursor-pointer"
+              />
+            </div>
+            <div className="flex justify-between mt-1">
+              <span className="text-xs text-text-muted">Slow</span>
+              <span className="text-xs text-text-muted">Fast</span>
+            </div>
+          </div>
+        </div>
       </div>
 
       {/* Security section */}

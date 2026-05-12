@@ -2,8 +2,9 @@
 import { useState, useMemo } from 'react';
 import { NavLink } from 'react-router-dom';
 import {
-  Home, Radio, Bookmark, ListMusic, Search, Plus, Rss, ArrowDownAZ, ArrowUpAZ, Clock,
+  Home, Radio, Bookmark, ListMusic, Search, Plus, ArrowDownAZ, ArrowUpAZ, Clock, Rss,
 } from 'lucide-react';
+import LinecasterLogo from '@/components/LinecasterLogo';
 import { useAuthStore } from '@/store/authStore';
 import { useQuery } from '@tanstack/react-query';
 import { playlistsApi, podcastsApi } from '@/lib/api';
@@ -58,9 +59,7 @@ export default function Sidebar() {
         {/* Logo */}
         <div className="px-6 pt-6 pb-4 flex justify-center">
           <div className="flex items-center gap-2.5">
-            <div className="w-7 h-7 rounded-lg bg-accent flex items-center justify-center">
-              <Rss className="w-3.5 h-3.5 text-black" strokeWidth={2.5} />
-            </div>
+            <LinecasterLogo size={28} className="text-accent" />
             <span className="font-display font-700 text-lg text-text-primary tracking-tight">
               Linecaster
             </span>
@@ -109,7 +108,7 @@ export default function Sidebar() {
         </div>
 
         {/* Podcasts list */}
-        <div className="mt-4 px-3 flex-1 overflow-y-auto min-h-0">
+        <div className="mt-4 px-3 flex-1 overflow-y-auto min-h-0 pb-24">
           {/* Section header with sort toggle */}
           <div className="flex items-center justify-between px-3 mb-2">
             <span className="text-xs font-mono font-500 text-text-muted uppercase tracking-widest">

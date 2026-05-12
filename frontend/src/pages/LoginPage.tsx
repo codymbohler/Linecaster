@@ -1,7 +1,8 @@
 // src/pages/LoginPage.tsx
 import { useState, FormEvent } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { Rss, Loader2, Eye, EyeOff } from 'lucide-react';
+import { Loader2, Eye, EyeOff } from 'lucide-react';
+import LinecasterLogo from '@/components/LinecasterLogo';
 import { useAuthStore } from '@/store/authStore';
 
 export default function LoginPage() {
@@ -33,9 +34,7 @@ export default function LoginPage() {
       {/* Left panel — branding */}
       <div className="hidden lg:flex w-[420px] flex-shrink-0 flex-col justify-between p-12 bg-surface-1 border-r border-border">
         <div className="flex items-center gap-2.5">
-          <div className="w-8 h-8 rounded-lg bg-accent flex items-center justify-center">
-            <Rss className="w-4 h-4 text-black" strokeWidth={2.5} />
-          </div>
+          <LinecasterLogo size={32} className="text-accent" />
           <span className="font-display font-700 text-xl text-text-primary tracking-tight">
             Linecaster
           </span>
@@ -68,9 +67,7 @@ export default function LoginPage() {
         <div className="w-full max-w-sm">
           {/* Mobile logo */}
           <div className="flex items-center gap-2 mb-10 lg:hidden">
-            <div className="w-7 h-7 rounded-lg bg-accent flex items-center justify-center">
-              <Rss className="w-3.5 h-3.5 text-black" strokeWidth={2.5} />
-            </div>
+            <LinecasterLogo size={28} className="text-accent" />
             <span className="font-display font-700 text-lg text-text-primary">Linecaster</span>
           </div>
 

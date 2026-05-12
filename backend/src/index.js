@@ -30,15 +30,8 @@ const limiter = rateLimit({
 });
 app.use(limiter);
 
-// Stricter rate limit for auth endpoints
-const authLimiter = rateLimit({
-  windowMs: 15 * 60 * 1000,
-  max: 20,
-  message: { error: 'Too many authentication attempts, try again later' },
-});
-
 // Routes
-app.use('/api/auth', authLimiter, require('./routes/auth'));
+app.use('/api/auth', require('./routes/auth'));
 app.use('/api/podcasts', require('./routes/podcasts'));
 app.use('/api/episodes', require('./routes/episodes'));
 app.use('/api/playlists', require('./routes/playlists'));

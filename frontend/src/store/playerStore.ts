@@ -3,6 +3,23 @@ import { create } from 'zustand';
 import { Episode } from '@/types';
 import { episodesApi } from '@/lib/api';
 
+const STORAGE_KEY = 'linecaster_last_episode';
+
+function loadLastEpisode(): Episode | null {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    return raw ? JSON.parse(raw) : null;
+  } catch {
+    return null;
+  }
+}
+
+function saveLastEpisode(episode: Episode) {
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(episode));
+  } catch {}
+}
+
 interface PlayerStore {
   episode: Episode | null;
   queue: Episode[];
@@ -36,7 +53,7 @@ interface PlayerStore {
 let progressSaveTimeout: ReturnType<typeof setTimeout> | null = null;
 
 export const usePlayerStore = create<PlayerStore>((set, get) => ({
-  episode: null,
+  episode: loadLastEpisode(),
   queue: [],
   queueIndex: -1,
   isPlaying: false,
@@ -53,6 +70,8 @@ export const usePlayerStore = create<PlayerStore>((set, get) => ({
     const { audioRef } = get();
     const newQueue = queue || [episode];
     const idx = newQueue.findIndex((e) => e.id === episode.id);
+
+    saveLastEpisode(episode);
 
     set({
       episode,
@@ -75,8 +94,22 @@ export const usePlayerStore = create<PlayerStore>((set, get) => ({
   },
 
   togglePlay: () => {
-    const { isPlaying, audioRef } = get();
-    if (!audioRef) return;
+    const { isPlaying, audioRef, episode } = get();
+    if (!audioRef || !episode) return;
+
+    // If audio has no src yet (e.g. restored from localStorage), load it first
+    if (!audioRef.src || audioRef.src === window.location.href) {
+      audioRef.src = episode.audio_url;
+      const startPosition = episode.playback_position || 0;
+      audioRef.load();
+      audioRef.onloadedmetadata = () => {
+        if (startPosition > 10) audioRef.currentTime = startPosition;
+        audioRef.play().catch(console.error);
+        set({ isPlaying: true });
+      };
+      return;
+    }
+
     if (isPlaying) {
       audioRef.pause();
       set({ isPlaying: false });

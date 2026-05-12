@@ -5,18 +5,24 @@ import Sidebar from './Sidebar';
 import PlayerBar from '../player/PlayerBar';
 import { usePlayerStore } from '@/store/playerStore';
 import { useAuthStore } from '@/store/authStore';
-import { User, LogOut, Settings } from 'lucide-react';
+import { User, LogOut } from 'lucide-react';
 
-const MIN_SIDEBAR_WIDTH = 180;
-const MAX_SIDEBAR_WIDTH = 400;
-const DEFAULT_SIDEBAR_WIDTH = 240;
-const RIGHT_SIDEBAR_WIDTH = 220;
+const MIN_LEFT_WIDTH = 180;
+const MAX_LEFT_WIDTH = 400;
+const DEFAULT_LEFT_WIDTH = 240;
 
-function RightSidebar() {
+const MIN_RIGHT_WIDTH = 160;
+const MAX_RIGHT_WIDTH = 380;
+const DEFAULT_RIGHT_WIDTH = 220;
+
+function RightSidebar({ width }: { width: number }) {
   const { user, logout } = useAuthStore();
+  const { pause, audioRef } = usePlayerStore();
   const navigate = useNavigate();
 
   const handleLogout = () => {
+    pause();
+    if (audioRef) { audioRef.src = ''; }
     logout();
     navigate('/login');
   };
@@ -24,7 +30,7 @@ function RightSidebar() {
   return (
     <aside
       className="flex-shrink-0 flex flex-col bg-surface-1 border-l border-border"
-      style={{ width: RIGHT_SIDEBAR_WIDTH }}
+      style={{ width }}
     >
       {/* User card */}
       <div className="p-4 border-b border-border">
@@ -75,30 +81,36 @@ function RightSidebar() {
   );
 }
 
-export default function AppLayout() {
-  const episode = usePlayerStore((s) => s.episode);
-  const [sidebarWidth, setSidebarWidth] = useState(DEFAULT_SIDEBAR_WIDTH);
+function useDragResize(
+  defaultWidth: number,
+  min: number,
+  max: number,
+  direction: 'left' | 'right'
+) {
+  const [width, setWidth] = useState(defaultWidth);
   const isDragging = useRef(false);
   const dragStartX = useRef(0);
   const dragStartWidth = useRef(0);
 
-  const onMouseDown = useCallback((e: React.MouseEvent) => {
-    isDragging.current = true;
-    dragStartX.current = e.clientX;
-    dragStartWidth.current = sidebarWidth;
-    document.body.style.cursor = 'col-resize';
-    document.body.style.userSelect = 'none';
-  }, [sidebarWidth]);
+  const onMouseDown = useCallback(
+    (e: React.MouseEvent) => {
+      isDragging.current = true;
+      dragStartX.current = e.clientX;
+      dragStartWidth.current = width;
+      document.body.style.cursor = 'col-resize';
+      document.body.style.userSelect = 'none';
+    },
+    [width]
+  );
 
   useEffect(() => {
     const onMouseMove = (e: MouseEvent) => {
       if (!isDragging.current) return;
       const delta = e.clientX - dragStartX.current;
-      const newWidth = Math.min(
-        MAX_SIDEBAR_WIDTH,
-        Math.max(MIN_SIDEBAR_WIDTH, dragStartWidth.current + delta)
-      );
-      setSidebarWidth(newWidth);
+      // Left sidebar grows rightward, right sidebar grows leftward
+      const adjusted = direction === 'left' ? delta : -delta;
+      const newWidth = Math.min(max, Math.max(min, dragStartWidth.current + adjusted));
+      setWidth(newWidth);
     };
 
     const onMouseUp = () => {
@@ -114,39 +126,52 @@ export default function AppLayout() {
       window.removeEventListener('mousemove', onMouseMove);
       window.removeEventListener('mouseup', onMouseUp);
     };
-  }, []);
+  }, [min, max, direction]);
+
+  return { width, onMouseDown };
+}
+
+export default function AppLayout() {
+  const left = useDragResize(DEFAULT_LEFT_WIDTH, MIN_LEFT_WIDTH, MAX_LEFT_WIDTH, 'left');
+  const right = useDragResize(DEFAULT_RIGHT_WIDTH, MIN_RIGHT_WIDTH, MAX_RIGHT_WIDTH, 'right');
 
   return (
     <div className="flex h-screen bg-surface overflow-hidden">
 
-      {/* Left sidebar — controlled width */}
-      <div className="flex-shrink-0 flex" style={{ width: sidebarWidth }}>
+      {/* Left sidebar */}
+      <div className="flex-shrink-0 flex" style={{ width: left.width }}>
         <Sidebar />
       </div>
 
-      {/* Drag handle */}
+      {/* Left drag handle */}
       <div
-        onMouseDown={onMouseDown}
-        className="w-1 flex-shrink-0 cursor-col-resize hover:bg-accent/40 active:bg-accent/60 transition-colors group relative"
+        onMouseDown={left.onMouseDown}
+        className="w-1 flex-shrink-0 cursor-col-resize group relative"
         style={{ background: 'transparent' }}
       >
-        {/* Visual indicator on hover */}
-        <div className="absolute inset-y-0 left-0 w-px bg-border group-hover:bg-accent/40 transition-colors" />
+        <div className="absolute inset-y-0 left-0 w-px bg-border group-hover:bg-white/20 transition-colors" />
       </div>
 
-      {/* Main content — centered between sidebars */}
       <main
         className="flex-1 overflow-y-auto min-w-0"
-        style={{ paddingBottom: episode ? '88px' : '0' }}
+        style={{ paddingBottom: '88px' }}
       >
         <Outlet />
       </main>
 
-      {/* Right sidebar */}
-      <RightSidebar />
+      {/* Right drag handle */}
+      <div
+        onMouseDown={right.onMouseDown}
+        className="w-1 flex-shrink-0 cursor-col-resize group relative"
+        style={{ background: 'transparent' }}
+      >
+        <div className="absolute inset-y-0 left-0 w-px bg-border group-hover:bg-white/20 transition-colors" />
+      </div>
 
-      {episode && <PlayerBar />}
+      {/* Right sidebar */}
+      <RightSidebar width={right.width} />
+
+      <PlayerBar />
     </div>
   );
 }
-

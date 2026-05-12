@@ -2,6 +2,12 @@
 @tailwind components;
 @tailwind utilities;
 
+:root {
+  --color-accent: #e8ff47;
+  --color-accent-dim: #c8df1e;
+  --color-accent-muted: rgba(232, 255, 71, 0.12);
+}
+
 @layer base {
   * {
     box-sizing: border-box;

@@ -12,16 +12,28 @@ interface EpisodeCardProps {
   queue?: Episode[];
   compact?: boolean;
   showPodcast?: boolean;
+  podcastTitle?: string;
+  podcastImageUrl?: string;
 }
 
-export default function EpisodeCard({ episode, queue, compact, showPodcast = true }: EpisodeCardProps) {
+export default function EpisodeCard({ episode, queue, compact, showPodcast = true, podcastTitle, podcastImageUrl }: EpisodeCardProps) {
   const { play, episode: currentEpisode, isPlaying, togglePlay } = usePlayerStore();
   const qc = useQueryClient();
   const [showMenu, setShowMenu] = useState(false);
   const [isSaved, setIsSaved] = useState(episode.is_saved || false);
+  const [showFullDesc, setShowFullDesc] = useState(false);
+  const [creatingPlaylist, setCreatingPlaylist] = useState(false);
+  const [newPlaylistName, setNewPlaylistName] = useState('');
+
+  // Enrich episode with podcast metadata if not already present
+  const enrichedEpisode: Episode = {
+    ...episode,
+    podcast_title: episode.podcast_title || podcastTitle,
+    podcast_image_url: episode.podcast_image_url || podcastImageUrl,
+  };
 
   const isCurrentEpisode = currentEpisode?.id === episode.id;
-  const image = episode.image_url || episode.podcast_image_url;
+  const image = enrichedEpisode.image_url || enrichedEpisode.podcast_image_url;
   const progress = episode.playback_position && episode.duration
     ? (episode.playback_position / episode.duration) * 100
     : 0;
@@ -36,7 +48,12 @@ export default function EpisodeCard({ episode, queue, compact, showPodcast = tru
     if (isCurrentEpisode) {
       togglePlay();
     } else {
-      play(episode, queue || [episode]);
+      const enrichedQueue = (queue || [episode]).map((ep) => ({
+        ...ep,
+        podcast_title: ep.podcast_title || podcastTitle,
+        podcast_image_url: ep.podcast_image_url || podcastImageUrl,
+      }));
+      play(enrichedEpisode, enrichedQueue);
     }
   };
 
@@ -62,10 +79,36 @@ export default function EpisodeCard({ episode, queue, compact, showPodcast = tru
     }
   };
 
+  const handleCreatePlaylist = async () => {
+    if (!newPlaylistName.trim()) return;
+    try {
+      const res = await playlistsApi.create({ name: newPlaylistName.trim() });
+      const newPlaylist = res.data.playlist;
+      await playlistsApi.addEpisode(newPlaylist.id, episode.id);
+      qc.invalidateQueries({ queryKey: ['playlists'] });
+      setShowMenu(false);
+      setCreatingPlaylist(false);
+      setNewPlaylistName('');
+    } catch (err) {
+      console.error(err);
+    }
+  };
+
+  const handleCardClick = () => {
+    setShowFullDesc(!showFullDesc);
+  };
+
+  const handleCardDoubleClick = (e: React.MouseEvent) => {
+    e.preventDefault();
+    handlePlay();
+  };
+
   return (
     <div
+      onClick={handleCardClick}
+      onDoubleClick={handleCardDoubleClick}
       className={cn(
-        'group relative flex items-start gap-3 p-3 rounded-xl transition-all duration-150 hover:bg-white/5',
+        'group relative flex items-start gap-3 p-3 rounded-xl transition-all duration-150 hover:bg-white/5 cursor-pointer select-none',
         isCurrentEpisode && 'bg-accent/5 hover:bg-accent/8'
       )}
     >
@@ -73,7 +116,7 @@ export default function EpisodeCard({ episode, queue, compact, showPodcast = tru
       <div className="relative flex-shrink-0 w-14 h-14 rounded-lg overflow-hidden bg-surface-3">
         {image && <img src={image} alt="" className="w-full h-full object-cover" />}
         <button
-          onClick={handlePlay}
+          onClick={(e) => { e.stopPropagation(); handlePlay(); }}
           className={cn(
             'absolute inset-0 flex items-center justify-center bg-black/60 transition-opacity',
             isCurrentEpisode ? 'opacity-100' : 'opacity-0 group-hover:opacity-100'
@@ -104,8 +147,11 @@ export default function EpisodeCard({ episode, queue, compact, showPodcast = tru
         )}>
           {episode.title}
         </p>
-        {!compact && (
-          <p className="text-xs text-text-secondary mt-1 line-clamp-2 leading-relaxed">
+        {!compact && episode.description && (
+          <p className={cn(
+            'text-xs text-text-secondary mt-1 leading-relaxed',
+            !showFullDesc && 'line-clamp-2'
+          )}>
             {stripHtml(episode.description)}
           </p>
         )}
@@ -127,7 +173,10 @@ export default function EpisodeCard({ episode, queue, compact, showPodcast = tru
       </div>
 
       {/* Actions */}
-      <div className="flex items-center gap-1 flex-shrink-0 opacity-0 group-hover:opacity-100 transition-opacity">
+      <div
+        onClick={(e) => e.stopPropagation()}
+        className="flex items-center gap-1 flex-shrink-0 opacity-0 group-hover:opacity-100 transition-opacity"
+      >
         <button
           onClick={handleSave}
           className={cn(
@@ -152,8 +201,8 @@ export default function EpisodeCard({ episode, queue, compact, showPodcast = tru
 
           {showMenu && (
             <>
-              <div className="fixed inset-0 z-10" onClick={() => setShowMenu(false)} />
-              <div className="absolute right-0 top-8 z-20 bg-surface-3 border border-border rounded-xl shadow-2xl py-1 w-48 animate-fade-in">
+              <div className="fixed inset-0 z-10" onClick={() => { setShowMenu(false); setCreatingPlaylist(false); setNewPlaylistName(''); }} />
+              <div className="absolute right-0 top-8 z-20 bg-surface-3 border border-border rounded-xl shadow-2xl py-1 w-52 animate-fade-in">
                 <p className="px-3 py-1.5 text-xs text-text-muted font-mono uppercase tracking-wider">
                   Add to playlist
                 </p>
@@ -168,6 +217,36 @@ export default function EpisodeCard({ episode, queue, compact, showPodcast = tru
                 ))}
                 {(!playlists || playlists.length === 0) && (
                   <p className="px-3 py-2 text-sm text-text-muted">No playlists yet</p>
+                )}
+
+                <div className="mx-3 my-1 h-px bg-border" />
+
+                {creatingPlaylist ? (
+                  <div className="px-3 py-2 flex items-center gap-1.5">
+                    <input
+                      autoFocus
+                      value={newPlaylistName}
+                      onChange={(e) => setNewPlaylistName(e.target.value)}
+                      onKeyDown={(e) => { if (e.key === 'Enter') handleCreatePlaylist(); if (e.key === 'Escape') { setCreatingPlaylist(false); setNewPlaylistName(''); } }}
+                      placeholder="Playlist name…"
+                      className="flex-1 bg-surface-4 border border-border rounded-lg px-2 py-1 text-xs text-text-primary placeholder:text-text-muted focus:border-accent/40 outline-none min-w-0"
+                    />
+                    <button
+                      onClick={handleCreatePlaylist}
+                      disabled={!newPlaylistName.trim()}
+                      className="text-xs text-accent hover:text-accent-dim disabled:opacity-40 flex-shrink-0 transition-colors"
+                    >
+                      Add
+                    </button>
+                  </div>
+                ) : (
+                  <button
+                    onClick={(e) => { e.stopPropagation(); setCreatingPlaylist(true); }}
+                    className="w-full text-left px-3 py-2 text-sm text-text-muted hover:text-accent hover:bg-white/5 transition-colors flex items-center gap-2"
+                  >
+                    <Plus className="w-3.5 h-3.5" />
+                    New playlist
+                  </button>
                 )}
               </div>
             </>
