@@ -4,9 +4,9 @@ import { useParams, useNavigate } from 'react-router-dom';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import {
   Play, Rss, Globe, RefreshCw, Trash2, Loader2,
-  ChevronDown, ChevronUp, Check,
+  ChevronDown, ChevronUp, Check, Layers, Plus,
 } from 'lucide-react';
-import { podcastsApi } from '@/lib/api';
+import { podcastsApi, groupsApi } from '@/lib/api';
 import { usePlayerStore } from '@/store/playerStore';
 import EpisodeCard from '@/components/episodes/EpisodeCard';
 import { Episode } from '@/types';
@@ -22,6 +22,34 @@ export default function PodcastPage() {
   const [refreshing, setRefreshing] = useState(false);
   const [unsubscribing, setUnsubscribing] = useState(false);
   const [refreshed, setRefreshed] = useState(false);
+  const [showGroupMenu, setShowGroupMenu] = useState(false);
+  const [addingToGroup, setAddingToGroup] = useState<string | null>(null);
+  const [addedToGroups, setAddedToGroups] = useState<Set<string>>(new Set());
+
+  const { data: groupsData } = useQuery({
+    queryKey: ['groups'],
+    queryFn: () => groupsApi.list().then((r) => r.data.groups),
+  });
+
+  const { data: podcastGroupsData } = useQuery({
+    queryKey: ['podcast-groups', id],
+    queryFn: () => groupsApi.forPodcast(id!).then((r) => r.data.groups),
+    enabled: !!id,
+  });
+
+  const handleAddToGroup = async (groupId: string) => {
+    setAddingToGroup(groupId);
+    try {
+      await groupsApi.addPodcast(groupId, id!);
+      setAddedToGroups((prev) => new Set(prev).add(groupId));
+      qc.invalidateQueries({ queryKey: ['podcast-groups', id] });
+      qc.invalidateQueries({ queryKey: ['groups'] });
+    } catch (err) {
+      console.error(err);
+    } finally {
+      setAddingToGroup(null);
+    }
+  };
 
   const { data, isLoading, error } = useQuery({
     queryKey: ['podcast', id],
@@ -168,6 +196,57 @@ export default function PodcastPage() {
                   Website
                 </a>
               )}
+
+              {/* Add to group */}
+              <div className="relative">
+                <button
+                  onClick={() => setShowGroupMenu(!showGroupMenu)}
+                  className="flex items-center gap-2 px-4 py-2.5 text-sm rounded-full border border-border text-text-secondary hover:border-white/20 hover:text-text-primary transition-all"
+                >
+                  <Layers className="w-3.5 h-3.5" />
+                  Add to group
+                </button>
+
+                {showGroupMenu && (
+                  <>
+                    <div className="fixed inset-0 z-10" onClick={() => setShowGroupMenu(false)} />
+                    <div className="absolute left-0 top-11 z-20 bg-surface-3 border border-border rounded-xl shadow-2xl py-1 w-52 animate-fade-in">
+                      <p className="px-3 py-1.5 text-xs text-text-muted font-mono uppercase tracking-wider">
+                        Add to group
+                      </p>
+                      {groupsData?.length === 0 && (
+                        <p className="px-3 py-2 text-sm text-text-muted">No groups yet. Create one first.</p>
+                      )}
+                      {groupsData?.map((g: any) => {
+                        const alreadyIn = addedToGroups.has(g.id) ||
+                          podcastGroupsData?.some((pg: any) => pg.id === g.id);
+                        return (
+                          <button
+                            key={g.id}
+                            onClick={() => !alreadyIn && handleAddToGroup(g.id)}
+                            disabled={alreadyIn || addingToGroup === g.id}
+                            className={cn(
+                              'w-full text-left px-3 py-2 text-sm transition-colors flex items-center gap-2',
+                              alreadyIn
+                                ? 'text-accent/70 cursor-default'
+                                : 'text-text-secondary hover:text-text-primary hover:bg-white/5'
+                            )}
+                          >
+                            {addingToGroup === g.id ? (
+                              <Loader2 className="w-3.5 h-3.5 animate-spin flex-shrink-0" />
+                            ) : alreadyIn ? (
+                              <Check className="w-3.5 h-3.5 flex-shrink-0" />
+                            ) : (
+                              <Plus className="w-3.5 h-3.5 flex-shrink-0 opacity-50" />
+                            )}
+                            {g.name}
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </>
+                )}
+              </div>
 
               <button
                 onClick={handleUnsubscribe}

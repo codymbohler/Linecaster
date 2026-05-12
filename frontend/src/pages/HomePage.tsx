@@ -57,7 +57,8 @@ export default function HomePage() {
             Add your first podcast
           </h2>
           <p className="text-text-secondary text-sm max-w-sm mb-6">
-            Paste any RSS feed URL to start listening. Your feed will auto-update every 15 minutes.
+            Search for a podcast to start listening.<br />
+            You can also paste any RSS feed URL. Your feed will auto-update every 15 minutes.
           </p>
           <button
             onClick={() => setShowAddPodcast(true)}

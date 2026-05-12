@@ -20,6 +20,8 @@ import PlaylistsPage from '@/pages/PlaylistsPage';
 import SavedPage from '@/pages/SavedPage';
 import SearchPage from '@/pages/SearchPage';
 import ProfilePage from '@/pages/ProfilePage';
+import GroupsPage from '@/pages/GroupsPage';
+import GroupPage from '@/pages/GroupPage';
 
 function ProtectedRoute({ children }: { children: React.ReactNode }) {
   const { isAuthenticated, isLoading } = useAuthStore();
@@ -108,6 +110,8 @@ export default function App() {
             <Route path="podcasts/:id" element={<PodcastPage />} />
             <Route path="playlists" element={<PlaylistsPage />} />
             <Route path="playlists/:id" element={<PlaylistPage />} />
+            <Route path="groups" element={<GroupsPage />} />
+            <Route path="groups/:id" element={<GroupPage />} />
             <Route path="saved" element={<SavedPage />} />
             <Route path="search" element={<SearchPage />} />
             <Route path="profile" element={<ProfilePage />} />

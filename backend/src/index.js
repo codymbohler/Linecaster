@@ -35,6 +35,7 @@ app.use('/api/auth', require('./routes/auth'));
 app.use('/api/podcasts', require('./routes/podcasts'));
 app.use('/api/episodes', require('./routes/episodes'));
 app.use('/api/playlists', require('./routes/playlists'));
+app.use('/api/groups', require('./routes/groups'));
 app.use('/api/search', require('./routes/search'));
 
 // Health check

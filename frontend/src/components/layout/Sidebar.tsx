@@ -2,12 +2,12 @@
 import { useState, useMemo } from 'react';
 import { NavLink } from 'react-router-dom';
 import {
-  Home, Radio, Bookmark, ListMusic, Search, Plus, ArrowDownAZ, ArrowUpAZ, Clock, Rss,
+  Home, Radio, Bookmark, ListMusic, Search, Plus, ArrowDownAZ, ArrowUpAZ, Clock, Rss, Layers, X,
 } from 'lucide-react';
 import LinecasterLogo from '@/components/LinecasterLogo';
 import { useAuthStore } from '@/store/authStore';
 import { useQuery } from '@tanstack/react-query';
-import { playlistsApi, podcastsApi } from '@/lib/api';
+import { playlistsApi, podcastsApi, groupsApi } from '@/lib/api';
 import { cn } from '@/lib/utils';
 import AddPodcastModal from '../podcasts/AddPodcastModal';
 
@@ -19,9 +19,10 @@ const navItems = [
   { to: '/search', icon: Search, label: 'Search' },
   { to: '/saved', icon: Bookmark, label: 'Saved' },
   { to: '/playlists', icon: ListMusic, label: 'Playlists' },
+  { to: '/groups', icon: Layers, label: 'Groups' },
 ];
 
-export default function Sidebar() {
+export default function Sidebar({ onNavigate, isDrawer, onClose }: { onNavigate?: () => void; isDrawer?: boolean; onClose?: () => void } = {}) {
   const { user } = useAuthStore();
   const [showAddPodcast, setShowAddPodcast] = useState(false);
   const [sortOrder, setSortOrder] = useState<SortOrder>('az');
@@ -34,6 +35,11 @@ export default function Sidebar() {
   const { data: playlistsData } = useQuery({
     queryKey: ['playlists'],
     queryFn: () => playlistsApi.list().then((r) => r.data.playlists),
+  });
+
+  const { data: groupsData } = useQuery({
+    queryKey: ['groups'],
+    queryFn: () => groupsApi.list().then((r) => r.data.groups),
   });
 
   const sortedPodcasts = useMemo(() => {
@@ -57,13 +63,22 @@ export default function Sidebar() {
       <aside className="flex-1 flex flex-col bg-surface-1 border-r border-border min-w-0 overflow-hidden">
 
         {/* Logo */}
-        <div className="px-6 pt-6 pb-4 flex justify-center">
+        <div className={`px-6 pt-6 pb-4 flex ${isDrawer ? 'justify-between' : 'justify-center'} items-center`}>
           <div className="flex items-center gap-2.5">
             <LinecasterLogo size={28} className="text-accent" />
             <span className="font-display font-700 text-lg text-text-primary tracking-tight">
               Linecaster
             </span>
           </div>
+          {isDrawer && onClose && (
+            <button
+              onClick={onClose}
+              className="p-1 hover:bg-white/5 rounded-lg transition-colors"
+              aria-label="Close sidebar"
+            >
+              <X className="w-4 h-4 text-text-primary" />
+            </button>
+          )}
         </div>
 
         {/* Add Podcast button — above nav */}
@@ -84,6 +99,7 @@ export default function Sidebar() {
               key={to}
               to={to}
               end={exact}
+              onClick={onNavigate}
               className={({ isActive }) =>
                 cn(
                   'flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-body font-medium transition-all duration-150',
@@ -179,6 +195,34 @@ export default function Sidebar() {
                   >
                     <ListMusic className="w-3.5 h-3.5 flex-shrink-0 opacity-50" />
                     <span className="truncate">{pl.name}</span>
+                  </NavLink>
+                ))}
+              </div>
+            </>
+          )}
+
+          {/* Groups */}
+          {groupsData && groupsData.length > 0 && (
+            <>
+              <div className="mt-4 mb-2 flex items-center px-3">
+                <span className="text-xs font-mono font-500 text-text-muted uppercase tracking-widest">
+                  Groups
+                </span>
+              </div>
+              <div className="space-y-0.5">
+                {groupsData.map((g: any) => (
+                  <NavLink
+                    key={g.id}
+                    to={`/groups/${g.id}`}
+                    className={({ isActive }) =>
+                      cn(
+                        'flex items-center gap-2.5 px-3 py-2 rounded-lg text-xs transition-all duration-150',
+                        isActive ? 'bg-white/8 text-text-primary' : 'text-text-secondary hover:text-text-primary hover:bg-white/5'
+                      )
+                    }
+                  >
+                    <Layers className="w-3.5 h-3.5 flex-shrink-0 opacity-50" />
+                    <span className="truncate">{g.name}</span>
                   </NavLink>
                 ))}
               </div>

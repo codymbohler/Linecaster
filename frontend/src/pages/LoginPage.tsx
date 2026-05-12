@@ -46,13 +46,13 @@ export default function LoginPage() {
           </blockquote>
           <div className="space-y-3">
             {[
-              'Subscribe to any RSS podcast feed',
-              'Feed auto-refreshes every 15 minutes',
-              'Save episodes & build playlists',
-              'Shared podcast library across all users',
+              'Search, follow, and play podcasts through a user friendly feed',
+              'Save episodes, make playlists, and group feeds together',
+              'Change theme color to whatever you like, including a fun color cycle "Party Mode"',
+              'Subscribe to feeds with RSS',
             ].map((feat) => (
-              <div key={feat} className="flex items-center gap-3">
-                <div className="w-1.5 h-1.5 rounded-full bg-accent flex-shrink-0" />
+              <div key={feat} className="relative pl-5">
+                <div className="absolute left-0 top-1.5 w-1.5 h-1.5 rounded-full bg-accent" />
                 <span className="text-sm text-text-secondary">{feat}</span>
               </div>
             ))}

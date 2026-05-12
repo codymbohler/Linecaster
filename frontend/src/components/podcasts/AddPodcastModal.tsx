@@ -170,7 +170,7 @@ export default function AddPodcastModal({ open, onClose }: Props) {
                   type="text"
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
-                  placeholder="Search podcasts on iTunes…"
+                  placeholder="Search podcasts…"
                   autoFocus
                   className="w-full bg-surface-3 border border-border rounded-xl pl-10 pr-10 py-2.5 text-sm text-text-primary placeholder:text-text-muted focus:border-accent/40 focus:ring-1 focus:ring-accent/20 transition-all"
                 />
@@ -239,7 +239,7 @@ export default function AddPodcastModal({ open, onClose }: Props) {
               {searchQuery.trim().length < 2 && (
                 <div className="text-center py-8">
                   <Search className="w-8 h-8 text-text-muted/20 mx-auto mb-3" />
-                  <p className="text-sm text-text-muted">Type a podcast name to search iTunes</p>
+                  <p className="text-sm text-text-muted">Type a podcast name to search</p>
                 </div>
               )}
             </div>

@@ -80,3 +80,16 @@ export const playlistsApi = {
 export const searchApi = {
   search: (q: string) => api.get(`/search?q=${encodeURIComponent(q)}`),
 };
+
+// Groups
+export const groupsApi = {
+  list: () => api.get('/groups'),
+  create: (data: { name: string; description?: string }) => api.post('/groups', data),
+  get: (id: string) => api.get(`/groups/${id}`),
+  update: (id: string, data: Partial<{ name: string; description: string }>) => api.patch(`/groups/${id}`, data),
+  delete: (id: string) => api.delete(`/groups/${id}`),
+  addPodcast: (groupId: string, podcastId: string) => api.post(`/groups/${groupId}/podcasts`, { podcastId }),
+  removePodcast: (groupId: string, podcastId: string) => api.delete(`/groups/${groupId}/podcasts/${podcastId}`),
+  feed: (id: string, page = 1, limit = 30) => api.get(`/groups/${id}/feed?page=${page}&limit=${limit}`),
+  forPodcast: (podcastId: string) => api.get(`/groups/podcast/${podcastId}`),
+};

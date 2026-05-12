@@ -3,6 +3,7 @@ import { Outlet, NavLink, useNavigate } from 'react-router-dom';
 import { useRef, useState, useCallback, useEffect } from 'react';
 import Sidebar from './Sidebar';
 import PlayerBar from '../player/PlayerBar';
+import MobileNav from './MobileNav';
 import { usePlayerStore } from '@/store/playerStore';
 import { useAuthStore } from '@/store/authStore';
 import { User, LogOut } from 'lucide-react';
@@ -15,7 +16,7 @@ const MIN_RIGHT_WIDTH = 160;
 const MAX_RIGHT_WIDTH = 380;
 const DEFAULT_RIGHT_WIDTH = 220;
 
-function RightSidebar({ width }: { width: number }) {
+export function RightSidebar({ width, isMobile, onClose }: { width: number; isMobile?: boolean; onClose?: () => void }) {
   const { user, logout } = useAuthStore();
   const { pause, audioRef } = usePlayerStore();
   const navigate = useNavigate();
@@ -136,41 +137,49 @@ export default function AppLayout() {
   const right = useDragResize(DEFAULT_RIGHT_WIDTH, MIN_RIGHT_WIDTH, MAX_RIGHT_WIDTH, 'right');
 
   return (
-    <div className="flex h-screen bg-surface overflow-hidden">
+    <div className="flex flex-col h-screen bg-surface overflow-hidden">
+      {/* Mobile Navigation */}
+      <MobileNav />
 
-      {/* Left sidebar */}
-      <div className="flex-shrink-0 flex" style={{ width: left.width }}>
-        <Sidebar />
+      {/* Main Content Area */}
+      <div className="flex flex-1 overflow-hidden pt-12 md:pt-0">
+        {/* Left sidebar - hidden on mobile */}
+        <div className="hidden md:flex flex-shrink-0" style={{ width: left.width }}>
+          <Sidebar />
+        </div>
+
+        {/* Left drag handle - hidden on mobile */}
+        <div
+          onMouseDown={left.onMouseDown}
+          className="hidden md:flex w-1 flex-shrink-0 cursor-col-resize group relative"
+          style={{ background: 'transparent' }}
+        >
+          <div className="absolute inset-y-0 left-0 w-px bg-border group-hover:bg-white/20 transition-colors" />
+        </div>
+
+        <main
+          className="flex-1 overflow-y-auto min-w-0"
+          style={{ paddingBottom: '88px' }}
+        >
+          <Outlet />
+        </main>
+
+        {/* Right drag handle - hidden on mobile */}
+        <div
+          onMouseDown={right.onMouseDown}
+          className="hidden md:flex w-1 flex-shrink-0 cursor-col-resize group relative"
+          style={{ background: 'transparent' }}
+        >
+          <div className="absolute inset-y-0 left-0 w-px bg-border group-hover:bg-white/20 transition-colors" />
+        </div>
+
+        {/* Right sidebar - hidden on mobile */}
+        <div className="hidden md:block flex-shrink-0">
+          <RightSidebar width={right.width} />
+        </div>
       </div>
 
-      {/* Left drag handle */}
-      <div
-        onMouseDown={left.onMouseDown}
-        className="w-1 flex-shrink-0 cursor-col-resize group relative"
-        style={{ background: 'transparent' }}
-      >
-        <div className="absolute inset-y-0 left-0 w-px bg-border group-hover:bg-white/20 transition-colors" />
-      </div>
-
-      <main
-        className="flex-1 overflow-y-auto min-w-0"
-        style={{ paddingBottom: '88px' }}
-      >
-        <Outlet />
-      </main>
-
-      {/* Right drag handle */}
-      <div
-        onMouseDown={right.onMouseDown}
-        className="w-1 flex-shrink-0 cursor-col-resize group relative"
-        style={{ background: 'transparent' }}
-      >
-        <div className="absolute inset-y-0 left-0 w-px bg-border group-hover:bg-white/20 transition-colors" />
-      </div>
-
-      {/* Right sidebar */}
-      <RightSidebar width={right.width} />
-
+      {/* Player Bar */}
       <PlayerBar />
     </div>
   );

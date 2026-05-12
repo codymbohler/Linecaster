@@ -61,6 +61,16 @@ export interface Playlist {
   updated_at: string;
 }
 
+export interface Group {
+  id: string;
+  user_id: string;
+  name: string;
+  description?: string;
+  podcast_count: number;
+  created_at: string;
+  updated_at: string;
+}
+
 export interface PlayerState {
   episode: Episode | null;
   queue: Episode[];
