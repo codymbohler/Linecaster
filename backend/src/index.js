@@ -13,9 +13,10 @@ const FEED_REFRESH_INTERVAL = parseInt(process.env.FEED_REFRESH_INTERVAL) || 15;
 
 // Security middleware
 app.use(helmet());
+const corsOrigin = process.env.CORS_ORIGIN ? process.env.CORS_ORIGIN.trim() : 'http://localhost:5173';
 app.use(
   cors({
-    origin: process.env.CORS_ORIGIN || 'http://localhost:5173',
+    origin: [corsOrigin, 'http://localhost:5173'],
     credentials: true,
   })
 );

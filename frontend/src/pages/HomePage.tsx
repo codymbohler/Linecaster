@@ -57,8 +57,7 @@ export default function HomePage() {
             Add your first podcast
           </h2>
           <p className="text-text-secondary text-sm max-w-sm mb-6">
-            Search for a podcast to start listening.<br />
-            You can also paste any RSS feed URL. Your feed will auto-update every 15 minutes.
+            Paste any RSS feed URL to start listening. Your feed will auto-update every 15 minutes.
           </p>
           <button
             onClick={() => setShowAddPodcast(true)}
@@ -93,7 +92,7 @@ export default function HomePage() {
               </Link>
             </div>
             <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-3">
-              {podcastsData?.slice(0, 20).map((podcast) => (
+              {podcastsData?.slice(0, 20).map((podcast: any) => (
                 <Link
                   key={podcast.id}
                   to={`/podcasts/${podcast.id}`}

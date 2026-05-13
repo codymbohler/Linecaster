@@ -2,7 +2,7 @@
 import { useState, useMemo } from 'react';
 import { NavLink } from 'react-router-dom';
 import {
-  Home, Radio, Bookmark, ListMusic, Search, Plus, ArrowDownAZ, ArrowUpAZ, Clock, Rss, Layers, X,
+  Home, Radio, Bookmark, ListMusic, Search, Plus, ArrowDownAZ, ArrowUpAZ, Clock, Rss, Layers,
 } from 'lucide-react';
 import LinecasterLogo from '@/components/LinecasterLogo';
 import { useAuthStore } from '@/store/authStore';
@@ -22,7 +22,7 @@ const navItems = [
   { to: '/groups', icon: Layers, label: 'Groups' },
 ];
 
-export default function Sidebar({ onNavigate, isDrawer, onClose }: { onNavigate?: () => void; isDrawer?: boolean; onClose?: () => void } = {}) {
+export default function Sidebar() {
   const { user } = useAuthStore();
   const [showAddPodcast, setShowAddPodcast] = useState(false);
   const [sortOrder, setSortOrder] = useState<SortOrder>('az');
@@ -63,22 +63,13 @@ export default function Sidebar({ onNavigate, isDrawer, onClose }: { onNavigate?
       <aside className="flex-1 flex flex-col bg-surface-1 border-r border-border min-w-0 overflow-hidden">
 
         {/* Logo */}
-        <div className={`px-6 pt-6 pb-4 flex ${isDrawer ? 'justify-between' : 'justify-center'} items-center`}>
+        <div className="px-6 pt-6 pb-4 flex justify-center">
           <div className="flex items-center gap-2.5">
             <LinecasterLogo size={28} className="text-accent" />
             <span className="font-display font-700 text-lg text-text-primary tracking-tight">
               Linecaster
             </span>
           </div>
-          {isDrawer && onClose && (
-            <button
-              onClick={onClose}
-              className="p-1 hover:bg-white/5 rounded-lg transition-colors"
-              aria-label="Close sidebar"
-            >
-              <X className="w-4 h-4 text-text-primary" />
-            </button>
-          )}
         </div>
 
         {/* Add Podcast button — above nav */}
@@ -99,7 +90,6 @@ export default function Sidebar({ onNavigate, isDrawer, onClose }: { onNavigate?
               key={to}
               to={to}
               end={exact}
-              onClick={onNavigate}
               className={({ isActive }) =>
                 cn(
                   'flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-body font-medium transition-all duration-150',
@@ -182,7 +172,7 @@ export default function Sidebar({ onNavigate, isDrawer, onClose }: { onNavigate?
                 </span>
               </div>
               <div className="space-y-0.5">
-                {playlistsData.map((pl) => (
+                {playlistsData.map((pl: any) => (
                   <NavLink
                     key={pl.id}
                     to={`/playlists/${pl.id}`}
